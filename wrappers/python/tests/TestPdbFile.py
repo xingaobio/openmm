@@ -213,6 +213,19 @@ class TestPdbFile(unittest.TestCase):
             diff = abs(p1[i]-p2[i])/scale
             self.assertTrue(diff < tol)
 
+    def test_DuplicateStrippedAtomNameWarning(self):
+        """Ensure duplicate stripped atom names with different 4-column padding emit a warning instead of dropping silently."""
+        import warnings
+        pdb_text = (
+            "HETATM    1  C   LIG A   1       1.000   2.000   3.000  1.00  0.00           C  \n"
+            "HETATM    2 C    LIG A   1       2.500   2.000   3.000  1.00  0.00           C  \n"
+            "END\n"
+        )
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            PDBFile(StringIO(pdb_text))
+        self.assertTrue(any("duplicate atom" in str(w.message) for w in caught))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -531,8 +531,8 @@ class Residue(object):
         assert atom.residue_number == self.number
         assert atom.insertion_code == self.insertion_code
         # Check whether this is an existing atom with another position
-        if (atom.name_with_spaces in self.atoms_by_name):
-            old_atom = self.atoms_by_name[atom.name_with_spaces]
+        if (atom.name_with_spaces in self.atoms_by_name or atom.name in self.atoms_by_name):
+            old_atom = self.atoms_by_name.get(atom.name_with_spaces) or self.atoms_by_name[atom.name]
             # Unless this is a duplicated atom (warn about file error)
             if atom.alternate_location_indicator in old_atom.locations:
                 warnings.warn("WARNING: duplicate atom (%s, %s)" % (atom, old_atom._pdb_string(old_atom.serial_number, atom.alternate_location_indicator)))
